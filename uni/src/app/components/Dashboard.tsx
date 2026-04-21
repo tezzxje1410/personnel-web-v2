@@ -11,17 +11,16 @@ export function Dashboard({ personnel }: DashboardProps) {
   const activePersonnel = personnel.filter(p => p.status === 'Active');
   const departmentCount = new Set(personnel.map(p => p.department)).size;
   const avgSalary = personnelCount
-    ? Math.round(personnel.reduce((sum, p) => sum + p.salary, 0) / personnelCount)
+    ? Math.round(personnel.reduce((sum, p) => sum + (p.salary ?? 0), 0) / personnelCount)
     : 0;
   const facultyCount = personnel.filter(p =>
-    ['Professor', 'Associate Professor', 'Assistant Professor', 'Lecturer'].includes(p.position)
+    ['Professor', 'Associate Professor', 'Assistant Professor', 'Lecturer'].includes(p.position ?? '')
   ).length;
 
   const departmentStats = personnel.reduce((acc, p) => {
-    if (!acc[p.department]) {
-      acc[p.department] = 0;
-    }
-    acc[p.department]++;
+    const key = p.department ?? '(None)';
+    if (!acc[key]) acc[key] = 0;
+    acc[key]++;
     return acc;
   }, {} as Record<string, number>);
 
@@ -30,10 +29,9 @@ export function Dashboard({ personnel }: DashboardProps) {
     .slice(0, 5);
 
   const employmentTypeStats = personnel.reduce((acc, p) => {
-    if (!acc[p.employmentType]) {
-      acc[p.employmentType] = 0;
-    }
-    acc[p.employmentType]++;
+    const key = p.employmentType ?? '(None)';
+    if (!acc[key]) acc[key] = 0;
+    acc[key]++;
     return acc;
   }, {} as Record<string, number>);
 
@@ -149,7 +147,7 @@ export function Dashboard({ personnel }: DashboardProps) {
             </div>
             <div>
               <div className="text-4xl font-display text-primary mb-1">
-                {personnel.filter(p => p.position.includes('Chair') || p.position.includes('Dean')).length}
+                {personnel.filter(p => (p.position ?? '').includes('Chair') || (p.position ?? '').includes('Dean')).length}
               </div>
               <div className="text-sm text-muted-foreground">Leadership</div>
             </div>

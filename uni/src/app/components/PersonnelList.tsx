@@ -5,14 +5,15 @@ import { Search, Filter, Plus, Edit, Trash2, Mail, Phone, MapPin, Calendar } fro
 interface PersonnelListProps {
   personnel: Personnel[];
   onEdit: (person: Personnel) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: number) => void;
   onAdd: () => void;
 }
 
 // Helper function to format date to DD/MM/YYYY
-function formatDateToDDMMYYYY(dateStr: string): string {
+function formatDateToDDMMYYYY(dateStr: string | null | undefined): string {
   if (!dateStr) return '';
-  const [year, month, day] = dateStr.split('-');
+  const [year, month, day] = dateStr.toString().split('-');
+  if (!day || !month || !year) return String(dateStr);
   return `${day}/${month}/${year}`;
 }
 
@@ -29,10 +30,10 @@ export function PersonnelList({ personnel, onEdit, onDelete, onAdd }: PersonnelL
         person.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         person.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         person.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        person.department.toLowerCase().includes(searchTerm.toLowerCase());
+        (person.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesDepartment = filterDepartment === '' || person.department === filterDepartment;
-      const matchesPosition = filterPosition === '' || person.position === filterPosition;
+      const matchesDepartment = filterDepartment === '' || (person.department ?? '') === filterDepartment;
+      const matchesPosition = filterPosition === '' || (person.position ?? '') === filterPosition;
       const matchesStatus = filterStatus === '' || person.status === filterStatus;
 
       return matchesSearch && matchesDepartment && matchesPosition && matchesStatus;
@@ -142,17 +143,17 @@ export function PersonnelList({ personnel, onEdit, onDelete, onAdd }: PersonnelL
         {viewMode === 'table' ? (
           <div className="bg-card border border-border rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full table-fixed">
                 <thead className="bg-muted/50 border-b-2 border-primary">
                   <tr>
-                    <th className="px-6 py-4 text-left font-display text-lg">Name</th>
-                    <th className="px-6 py-4 text-left font-display text-lg">Department</th>
-                    <th className="px-6 py-4 text-left font-display text-lg">Position</th>
-                    <th className="px-6 py-4 text-left font-display text-lg">Type</th>
-                    <th className="px-6 py-4 text-left font-display text-lg">Status</th>
-                    <th className="px-6 py-4 text-left font-display text-lg">Hire Date</th>
-                    <th className="px-6 py-4 text-left font-display text-lg">Contact</th>
-                    <th className="px-6 py-4 text-right font-display text-lg">Actions</th>
+                    <th className="px-3 py-3 text-left font-display text-base w-[18%]">Name</th>
+                    <th className="px-3 py-3 text-left font-display text-base w-[15%]">Department</th>
+                    <th className="px-3 py-3 text-left font-display text-base w-[14%]">Position</th>
+                    <th className="px-3 py-3 text-left font-display text-base w-[10%]">Type</th>
+                    <th className="px-3 py-3 text-left font-display text-base w-[9%]">Status</th>
+                    <th className="px-3 py-3 text-left font-display text-base w-[10%]">Hire Date</th>
+                    <th className="px-3 py-3 text-left font-display text-base w-[16%]">Contact</th>
+                    <th className="px-3 py-3 text-right font-display text-base w-[8%]">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -164,50 +165,50 @@ export function PersonnelList({ personnel, onEdit, onDelete, onAdd }: PersonnelL
                         animation: `fadeIn 0.3s ease-out ${idx * 0.02}s both`
                       }}
                     >
-                      <td className="px-6 py-4">
-                        <div className="font-medium text-lg">
+                      <td className="px-3 py-3">
+                        <div className="font-medium truncate">
                           {person.firstName} {person.lastName}
                         </div>
-                        <div className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200 mt-0.5 font-mono" title={person.id}>
+                        <div className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-200 mt-0.5 font-mono truncate" title={person.id}>
                           ID: {person.id}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div>{person.department}</div>
+                      <td className="px-3 py-3">
+                        <div className="text-sm truncate">{person.department}</div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div>{person.position}</div>
+                      <td className="px-3 py-3">
+                        <div className="text-sm truncate">{person.position}</div>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-3 py-1 bg-muted rounded-full text-sm whitespace-nowrap">
+                      <td className="px-3 py-3">
+                        <span className="inline-flex items-center px-2 py-1 bg-muted rounded-full text-xs whitespace-nowrap">
                           {person.employmentType}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 py-3">
                         <StatusBadge status={person.status} />
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-muted-foreground">
+                      <td className="px-3 py-3">
+                        <div className="text-sm text-muted-foreground whitespace-nowrap">
                           {formatDateToDDMMYYYY(person.hireDate)}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm space-y-1">
-                          <div className="flex items-center gap-2 text-muted-foreground">
-                            <Mail className="w-3 h-3" />
-                            {person.email}
+                      <td className="px-3 py-3">
+                        <div className="text-xs space-y-1">
+                          <div className="flex items-center gap-1.5 text-muted-foreground">
+                            <Mail className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{person.email}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-muted-foreground">
-                            <Phone className="w-3 h-3" />
-                            {person.phone}
+                          <div className="flex items-center gap-1.5 text-muted-foreground">
+                            <Phone className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{person.phone}</span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <td className="px-3 py-3">
+                        <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
                             onClick={() => onEdit(person)}
-                            className="p-2 hover:bg-secondary/20 rounded-lg transition-colors"
+                            className="p-1.5 hover:bg-secondary/20 rounded-lg transition-colors"
                             title="Edit"
                           >
                             <Edit className="w-4 h-4 text-secondary" />
@@ -218,7 +219,7 @@ export function PersonnelList({ personnel, onEdit, onDelete, onAdd }: PersonnelL
                                 onDelete(person.id);
                               }
                             }}
-                            className="p-2 hover:bg-destructive/20 rounded-lg transition-colors"
+                            className="p-1.5 hover:bg-destructive/20 rounded-lg transition-colors"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4 text-destructive" />

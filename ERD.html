@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UPIMS – Entity Relationship Diagram</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0d1117; color: #e6edf3;
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 32px 16px 64px;
+    }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 {
+      font-size: 2rem; font-weight: 700;
+      background: linear-gradient(135deg, #58a6ff, #bc8cff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 8px;
+    }
+    header p { color: #8b949e; font-size: 0.9rem; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+    button {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 20px; border: none; border-radius: 8px;
+      font-family: 'Inter', sans-serif; font-size: 0.85rem;
+      font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+    }
+    #btnSvg  { background: linear-gradient(135deg,#238636,#2ea043); color:#fff; }
+    #btnPng  { background: linear-gradient(135deg,#1f6feb,#388bfd); color:#fff; }
+    #btnSvg:hover, #btnPng:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    #btnZoomIn,#btnZoomOut,#btnReset { background:#21262d; color:#e6edf3; border:1px solid #30363d; }
+    #btnZoomIn:hover,#btnZoomOut:hover,#btnReset:hover { background:#30363d; transform:translateY(-1px); }
+    .diagram-container {
+      background: #161b22; border: 1px solid #30363d; border-radius: 16px;
+      padding: 24px; width: 100%; overflow: auto;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5); cursor: grab; user-select: none;
+    }
+    .diagram-container:active { cursor: grabbing; }
+    #diagram-wrap { transform-origin: top left; transition: transform 0.15s ease; display: inline-block; }
+    .mermaid svg { max-width: none !important; }
+    .legend { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .legend-item {
+      display: flex; align-items: center; gap: 8px;
+      background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+      padding: 7px 14px; font-size: 0.78rem; color: #8b949e;
+    }
+    .legend-dot { width:11px; height:11px; border-radius:3px; flex-shrink:0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 UPIMS – Entity Relationship Diagram</h1>
+  <p>University Personnel Information Management System · Unified schema after person + personnel merge</p>
+</header>
+
+<div class="toolbar">
+  <button id="btnZoomIn">＋ Zoom In</button>
+  <button id="btnZoomOut">－ Zoom Out</button>
+  <button id="btnReset">↺ Reset</button>
+  <button id="btnSvg">⬇ Download SVG</button>
+  <button id="btnPng">⬇ Download PNG</button>
+</div>
+
+<div class="diagram-container" id="diagramContainer">
+  <div id="diagram-wrap">
+    <div class="mermaid" id="mermaidChart">
+erDiagram
+
+  %% ════════════════════════════════════════════════════════
+  %% UNIFIED person table (merged from legacy person +
+  %%   former Spring Boot personnel table)
+  %%   PK: personid SERIAL (Long)
+  %% ════════════════════════════════════════════════════════
+
+  person {
+    SERIAL  personid        PK
+    VARCHAR firstname
+    VARCHAR lastname
+    DATE    dateofbirth
+    VARCHAR gender
+    VARCHAR phonenumber
+    VARCHAR email
+    VARCHAR address
+    DATE    hiredate
+    VARCHAR employmentstatus
+    INT     departmentid    FK
+    VARCHAR department
+    VARCHAR position
+    VARCHAR employmenttype
+    BIGINT  salary
+    VARCHAR officelocation
+  }
+
+  %% ════════════════════════════════════════════════════════
+  %% SUBTYPES – share personid as PK (from legacy HR schema)
+  %% ════════════════════════════════════════════════════════
+
+  lecturer {
+    INT     lecturerid      PK
+    VARCHAR facultyrank
+    VARCHAR tenurestatus
+    VARCHAR researcharea
+  }
+
+  administrative_staff {
+    INT     adminid         PK
+    VARCHAR adminrole
+    VARCHAR officelocation
+    BOOLEAN isexecutive
+  }
+
+  service_staff {
+    INT     staffid         PK
+    VARCHAR stafftype
+    VARCHAR assignedshift
+    VARCHAR certification
+  }
+
+  %% ════════════════════════════════════════════════════════
+  %% ACADEMIC – department, course, teaching
+  %% ════════════════════════════════════════════════════════
+
+  department {
+    SERIAL  departmentid    PK
+    VARCHAR departmentname
+    VARCHAR departmenttype
+    VARCHAR location
+    INT     managerid       FK
+  }
+
+  course {
+    SERIAL  courseid        PK
+    VARCHAR coursecode
+    VARCHAR coursename
+    INT     credits
+    INT     departmentid    FK
+  }
+
+  teaching_assignment {
+    SERIAL  assignmentid    PK
+    INT     lecturerid      FK
+    INT     courseid        FK
+    VARCHAR teachingrole
+    VARCHAR semester
+    INT     academicyear
+  }
+
+  %% ════════════════════════════════════════════════════════
+  %% LEGACY HR – contracts, degrees
+  %% ════════════════════════════════════════════════════════
+
+  employment_contract {
+    SERIAL  contractid      PK
+    INT     personid        FK
+    VARCHAR contracttype
+    DATE    startdate
+    DATE    enddate
+    NUMERIC basesalary
+  }
+
+  degree_qualification {
+    SERIAL  qualificationid PK
+    INT     personid        FK
+    VARCHAR degreetitle
+    VARCHAR institutionname
+    INT     yearobtained
+  }
+
+  %% ════════════════════════════════════════════════════════
+  %% SPRING BOOT – HR management entities
+  %% (FK: personid BIGINT → person.personid)
+  %% ════════════════════════════════════════════════════════
+
+  contract {
+    BIGINT  contractid      PK
+    BIGINT  personid        FK
+    VARCHAR contracttype
+    DATE    startdate
+    DATE    enddate
+    BIGINT  basesalary
+    VARCHAR status
+    DATE    signeddate
+  }
+
+  payroll {
+    BIGINT  payrollid       PK
+    BIGINT  personid        FK
+    INT     month
+    INT     year
+    BIGINT  basesalary
+    BIGINT  bonus
+    BIGINT  deductions
+    BIGINT  netsalary
+    DATE    paymentdate
+    VARCHAR status
+  }
+
+  working_schedule {
+    BIGINT  scheduleid      PK
+    BIGINT  personid        FK
+    VARCHAR dayofweek
+    VARCHAR starttime
+    VARCHAR endtime
+    VARCHAR shifttype
+    VARCHAR location
+  }
+
+  staff_request {
+    BIGINT    requestid     PK
+    BIGINT    personid      FK
+    VARCHAR   requesttype
+    DATE      startdate
+    DATE      enddate
+    VARCHAR   reason
+    VARCHAR   status
+    BIGINT    approvedby    FK
+    TIMESTAMP createdat
+  }
+
+  %% ════════════════════════════════════════════════════════
+  %% RESEARCH
+  %% ════════════════════════════════════════════════════════
+
+  research_project {
+    BIGINT  projectid       PK
+    VARCHAR title
+    VARCHAR description
+    DATE    startdate
+    DATE    enddate
+    BIGINT  fundingamount
+    VARCHAR fundingsource
+    VARCHAR status
+  }
+
+  research_project_member {
+    BIGINT  projectid       PK
+    BIGINT  lecturerid      PK
+    VARCHAR memberrole
+  }
+
+  %% ════════════════════════════════════════════════════════
+  %% AUTH
+  %% ════════════════════════════════════════════════════════
+
+  user_accounts {
+    UUID      id            PK
+    VARCHAR   email
+    TIMESTAMP createdat
+  }
+
+  %% ════════════════════════════════════════════════════════
+  %% RELATIONSHIPS
+  %% ════════════════════════════════════════════════════════
+
+  %% Department structure
+  department         ||--o{ person                  : "employs"
+  department         ||--o{ course                  : "offers"
+  person             |o--o| department              : "manages"
+
+  %% Subtypes (shared PK pattern)
+  person             ||--o| lecturer                : "is-a"
+  person             ||--o| administrative_staff    : "is-a"
+  person             ||--o| service_staff           : "is-a"
+
+  %% Legacy HR
+  person             ||--o{ employment_contract     : "has"
+  person             ||--o{ degree_qualification    : "holds"
+  lecturer           ||--o{ teaching_assignment     : "assigned"
+  course             ||--o{ teaching_assignment     : "taught via"
+
+  %% Spring Boot HR management
+  person             ||--o{ contract                : "has contracts"
+  person             ||--o{ payroll                 : "receives payroll"
+  person             ||--o{ working_schedule        : "has schedule"
+  person             ||--o{ staff_request           : "submits"
+  person             |o--o{ staff_request           : "approves"
+
+  %% Research
+  research_project   ||--o{ research_project_member : "has members"
+  lecturer           ||--o{ research_project_member : "participates in"
+
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div>Unified person table (merged)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div>Legacy HR subtype tables</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#bc8cff"></div>Spring Boot management entities</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f78166"></div>Junction / bridge tables</div>
+  <div class="legend-item"><span style="color:#e6edf3;font-weight:600">PK</span>&nbsp;Primary Key&nbsp;|&nbsp;<span style="color:#e6edf3;font-weight:600">FK</span>&nbsp;Foreign Key</div>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    er: { diagramPadding: 30, layoutDirection: 'TB', minEntityWidth: 110, minEntityHeight: 75, entityPadding: 15, useMaxWidth: false },
+    themeVariables: {
+      primaryColor: '#1f2937', primaryBorderColor: '#58a6ff',
+      lineColor: '#6e7681', secondaryColor: '#161b22',
+      tertiaryColor: '#21262d', fontFamily: 'Inter, sans-serif'
+    }
+  });
+
+  let scale = 1;
+  const wrap = document.getElementById('diagram-wrap');
+  const container = document.getElementById('diagramContainer');
+
+  document.getElementById('btnZoomIn') .addEventListener('click', () => { scale = Math.min(scale + 0.15, 4);   applyZoom(); });
+  document.getElementById('btnZoomOut').addEventListener('click', () => { scale = Math.max(scale - 0.15, 0.2); applyZoom(); });
+  document.getElementById('btnReset')  .addEventListener('click', () => { scale = 1; applyZoom(); });
+  function applyZoom() { wrap.style.transform = `scale(${scale})`; }
+
+  container.addEventListener('wheel', e => {
+    e.preventDefault();
+    scale = e.deltaY < 0 ? Math.min(scale + 0.1, 4) : Math.max(scale - 0.1, 0.2);
+    applyZoom();
+  }, { passive: false });
+
+  let dragging = false, startX, startY, scrollLeft, scrollTop;
+  container.addEventListener('mousedown', e => {
+    dragging = true; startX = e.pageX - container.offsetLeft; startY = e.pageY - container.offsetTop;
+    scrollLeft = container.scrollLeft; scrollTop = container.scrollTop;
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
+  container.addEventListener('mousemove', e => {
+    if (!dragging) return; e.preventDefault();
+    container.scrollLeft = scrollLeft - (e.pageX - container.offsetLeft - startX);
+    container.scrollTop  = scrollTop  - (e.pageY - container.offsetTop  - startY);
+  });
+
+  function getSvgEl() { return document.querySelector('.mermaid svg'); }
+
+  document.getElementById('btnSvg').addEventListener('click', () => {
+    const svg = getSvgEl(); if (!svg) return alert('Not ready yet.');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([svg.outerHTML], { type: 'image/svg+xml;charset=utf-8' }));
+    a.download = 'UPIMS_ERD.svg'; a.click();
+  });
+
+  document.getElementById('btnPng').addEventListener('click', () => {
+    const svg = getSvgEl(); if (!svg) return alert('Not ready yet.');
+    const xml = new XMLSerializer().serializeToString(svg);
+    const img = new Image(); const canvas = document.createElement('canvas');
+    const bbox = svg.getBoundingClientRect();
+    canvas.width = bbox.width * 2; canvas.height = bbox.height * 2;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#161b22'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png'); a.download = 'UPIMS_ERD.png'; a.click();
+    };
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(xml)));
+  });
+</script>
+</body>
+</html>

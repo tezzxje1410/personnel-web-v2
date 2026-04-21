@@ -1,16 +1,16 @@
 export interface Personnel {
-  id: string;
+  id: number;
   firstName: string;
   lastName: string;
   email: string;
   phone: string;
-  department: string;
-  position: string;
-  employmentType: 'Full-Time' | 'Part-Time' | 'Contract' | 'Adjunct';
-  salary: number;
+  department: string | null;
+  position: string | null;
+  employmentType: 'Full-Time' | 'Part-Time' | 'Contract' | 'Adjunct' | null;
+  salary: number | null;
   hireDate: string;
   status: 'Active' | 'On Leave' | 'Inactive';
-  officeLocation: string;
+  officeLocation: string | null;
 }
 
 export const departments = [
@@ -77,7 +77,7 @@ export function generateMockPersonnel(): Personnel[] {
     const statuses: Personnel['status'][] = ['Active', 'Active', 'Active', 'Active', 'On Leave', 'Inactive'];
 
     personnel.push({
-      id: `emp-${1000 + i}`,
+      id: 1000 + i,
       firstName,
       lastName,
       email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${i}@university.edu`,

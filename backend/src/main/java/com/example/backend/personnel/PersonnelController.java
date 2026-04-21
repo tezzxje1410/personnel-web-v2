@@ -1,9 +1,7 @@
 package com.example.backend.personnel;
 
 import jakarta.validation.Valid;
-import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -32,6 +30,13 @@ public class PersonnelController {
 		return repo.findAll().stream().map(PersonnelResponse::from).toList();
 	}
 
+	@GetMapping("/{id}")
+	public ResponseEntity<PersonnelResponse> getById(@PathVariable Long id) {
+		return repo.findById(id)
+				.map(p -> ResponseEntity.ok(PersonnelResponse.from(p)))
+				.orElse(ResponseEntity.notFound().build());
+	}
+
 	@PostMapping
 	public ResponseEntity<PersonnelResponse> create(@Valid @RequestBody CreatePersonnelRequest req) {
 		var saved = repo.save(new Personnel(
@@ -52,38 +57,24 @@ public class PersonnelController {
 
 	@PutMapping("/{id}")
 	public ResponseEntity<PersonnelResponse> update(
-			@PathVariable UUID id,
+			@PathVariable Long id,
 			@Valid @RequestBody CreatePersonnelRequest req
 	) {
 		var p = repo.findById(id).orElse(null);
-		if (p == null) {
-			return ResponseEntity.notFound().build();
-		}
+		if (p == null) return ResponseEntity.notFound().build();
 
 		p.updateFrom(
-				req.firstName(),
-				req.lastName(),
-				req.email(),
-				req.phone(),
-				req.department(),
-				req.position(),
-				req.employmentType(),
-				req.salary(),
-				req.hireDate(),
-				req.status(),
-				req.officeLocation()
+				req.firstName(), req.lastName(), req.email(), req.phone(),
+				req.department(), req.position(), req.employmentType(),
+				req.salary(), req.hireDate(), req.status(), req.officeLocation()
 		);
-		var saved = repo.save(p);
-		return ResponseEntity.ok(PersonnelResponse.from(saved));
+		return ResponseEntity.ok(PersonnelResponse.from(repo.save(p)));
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> delete(@PathVariable UUID id) {
-		if (!repo.existsById(id)) {
-			return ResponseEntity.notFound().build();
-		}
+	public ResponseEntity<Void> delete(@PathVariable Long id) {
+		if (!repo.existsById(id)) return ResponseEntity.notFound().build();
 		repo.deleteById(id);
 		return ResponseEntity.noContent().build();
 	}
 }
-
